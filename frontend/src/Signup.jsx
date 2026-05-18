@@ -50,7 +50,7 @@ export default function Signup({ goLogin, setUser }) {
     <div className="flex items-center justify-center min-h-screen bg-slate-900 py-8">
       <div className="bg-slate-800 p-8 rounded-2xl w-full max-w-md shadow-lg">
         <h2 className="text-2xl font-bold mb-2 text-center">Create Account</h2>
-        <p className="text-gray-400 text-sm text-center mb-6">Intelligent Project Delay Detection</p>
+        <p className="text-gray-400 text-sm text-center mb-6">Project Risk Intelligence & Smart Management</p>
 
         {error && <p className="text-red-400 text-sm mb-4 bg-red-900/30 p-3 rounded">{error}</p>}
 

@@ -9,7 +9,7 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-const DB_PATH = process.env.VERCEL ? "/tmp/db.sqlite" : require("path").join(__dirname, "..", "backend", "db.sqlite");
+const DB_PATH = process.env.VERCEL ? "/tmp/db.sqlite" : require("path").join(__dirname, "db.sqlite");
 const db = new Database(DB_PATH);
 
 /* ─── DB SETUP ─── */

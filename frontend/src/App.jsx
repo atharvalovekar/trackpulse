@@ -107,8 +107,8 @@ export default function App() {
       {/* SIDEBAR */}
       <div className="w-64 bg-slate-800 flex flex-col flex-shrink-0">
         <div className="p-5 border-b border-slate-700">
-          <h2 className="text-sm font-bold text-blue-400 uppercase tracking-wider">IPDD</h2>
-          <p className="text-xs text-gray-400 mt-0.5">Intelligent Project Delay Detection</p>
+          <h2 className="text-sm font-bold text-blue-400 uppercase tracking-wider">PRISM</h2>
+          <p className="text-xs text-gray-400 mt-0.5">Project Risk Intelligence & Smart Management</p>
         </div>
 
         {/* USER INFO */}
