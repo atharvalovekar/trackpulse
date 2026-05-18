@@ -1,6 +1,9 @@
 {
-  "name": "ipddm-sepm",
+  "name": "prism-pm",
   "version": "1.0.0",
+  "engines": {
+    "node": "20.x"
+  },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.91.0",
     "better-sqlite3": "^9.6.0",
