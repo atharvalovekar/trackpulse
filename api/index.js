@@ -9,7 +9,19 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-const DB_PATH = process.env.VERCEL ? "/tmp/db.sqlite" : require("path").join(__dirname, "db.sqlite");
+const path = require("path");
+const fs = require("fs");
+
+let DB_PATH;
+if (process.env.VERCEL) {
+  DB_PATH = "/tmp/db.sqlite";
+  if (!fs.existsSync(DB_PATH)) {
+    const seed = path.join(__dirname, "..", "data", "seed.sqlite");
+    if (fs.existsSync(seed)) fs.copyFileSync(seed, DB_PATH);
+  }
+} else {
+  DB_PATH = path.join(__dirname, "..", "backend", "db.sqlite");
+}
 const db = new Database(DB_PATH);
 
 /* ─── DB SETUP ─── */
