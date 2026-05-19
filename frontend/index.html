@@ -1,10 +1,29 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>PRISM</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PRISM — Project Risk Intelligence & Smart Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: { DEFAULT: '#0e1220', raised: '#141926', elevated: '#1a2237' },
+            border: { DEFAULT: '#1e2537', subtle: '#161c2c' },
+            accent: { DEFAULT: '#5b6cf9', hover: '#4f5fe8', glow: 'rgba(91,108,249,0.15)' },
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-slate-900 text-white">
+<body style="background:#07090f;color:#e2e8f0;font-family:'Inter',sans-serif;">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

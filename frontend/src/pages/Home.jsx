@@ -17,120 +17,215 @@ export default function Home({ projects, user }) {
   const total = projects.length;
   const critical = projects.filter(p => p.progress < 30).length;
   const atRisk = projects.filter(p => p.progress >= 30 && p.progress < 60).length;
-  const onTrack = projects.filter(p => p.progress >= 60).length;
+  const onTrack = projects.filter(p => p.progress >= 60 && p.progress < 85).length;
+  const ahead = projects.filter(p => p.progress >= 85).length;
   const overdue = projects.filter(p => p.end_date && new Date(p.end_date) < new Date()).length;
   const avgProgress = total > 0 ? (projects.reduce((a, b) => a + Number(b.progress), 0) / total).toFixed(1) : 0;
-
   const totalBudget = projects.reduce((a, b) => a + Number(b.budget || 0), 0);
   const totalBudgetUsed = projects.reduce((a, b) => a + Number(b.budget_used || 0), 0);
   const totalWorkforceReq = projects.reduce((a, b) => a + Number(b.workforce_required || 0), 0);
   const totalWorkforceCur = projects.reduce((a, b) => a + Number(b.workforce_current || 0), 0);
-
-  const recentProjects = [...projects].slice(0, 5);
+  const recentProjects = [...projects].slice(0, 6);
 
   const getHealth = (p) => {
-    if (p.progress < 30) return { label: "Critical", cls: "text-red-400" };
-    if (p.progress < 60) return { label: "At Risk", cls: "text-orange-400" };
-    if (p.progress < 85) return { label: "On Track", cls: "text-green-400" };
-    return { label: "Ahead", cls: "text-blue-400" };
+    if (p.progress < 30) return { label: "Critical", color: "#f87171", bg: "rgba(239,68,68,0.1)" };
+    if (p.progress < 60) return { label: "At Risk", color: "#fb923c", bg: "rgba(249,115,22,0.1)" };
+    if (p.progress < 85) return { label: "On Track", color: "#4ade80", bg: "rgba(34,197,94,0.1)" };
+    return { label: "Ahead", color: "#818cf8", bg: "rgba(91,108,249,0.1)" };
   };
+
+  const firstName = (user?.name || "").split(" ")[0] || ROLE_LABELS[user?.role] || "there";
 
   return (
     <div>
-      {/* HEADER */}
-      <div className="flex justify-between items-start mb-8">
+      {/* PAGE HEADER */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
         <div>
-          <h1 className="text-3xl font-bold">
-            Welcome, {user?.name || ROLE_LABELS[user?.role] || "User"}
+          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#e2e8f0", marginBottom: "4px" }}>
+            Good {getGreeting()}, {firstName} 👋
           </h1>
-          <p className="text-gray-400 mt-1">{today}</p>
-          {user?.org_name && <p className="text-gray-500 text-sm mt-0.5">{user.org_name}</p>}
+          <p style={{ fontSize: "13px", color: "#64748b" }}>{today}</p>
         </div>
         <button
           onClick={() => navigate("/create")}
-          className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg text-sm font-medium transition"
+          style={{
+            padding: "9px 18px",
+            background: "linear-gradient(135deg, #5b6cf9, #4f5fe8)",
+            border: "none", borderRadius: "8px", color: "white",
+            fontSize: "13px", fontWeight: "600", cursor: "pointer",
+          }}
         >
           + New Project
         </button>
       </div>
 
-      {/* STAT CARDS ROW 1 */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
-        <StatCard label="Total Projects" value={total} sub={`${onTrack} on track`} subCls="text-green-400" />
-        <StatCard label="Critical" value={critical} sub="Need immediate action" subCls="text-red-400" accent="text-red-400" />
-        <StatCard label="At Risk" value={atRisk} sub="Require attention" subCls="text-orange-400" accent="text-orange-400" />
-        <StatCard label="Overdue" value={overdue} sub="Past deadline" subCls="text-red-400" accent="text-red-400" />
+      {/* KPI CARDS */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "12px", marginBottom: "20px" }}>
+        <KpiCard
+          label="Total Projects"
+          value={total}
+          sub={`${onTrack + ahead} on track`}
+          subColor="#4ade80"
+          icon="📁"
+          accent="#5b6cf9"
+        />
+        <KpiCard
+          label="Critical / At Risk"
+          value={critical + atRisk}
+          sub={critical > 0 ? `${critical} need immediate action` : "None critical"}
+          subColor={critical > 0 ? "#f87171" : "#64748b"}
+          icon="⚠️"
+          accent="#ef4444"
+          highlight={critical > 0}
+        />
+        <KpiCard
+          label="Avg Progress"
+          value={`${avgProgress}%`}
+          sub="Across all projects"
+          subColor="#94a3b8"
+          icon="📈"
+          accent="#5b6cf9"
+          progress={Number(avgProgress)}
+        />
+        <KpiCard
+          label="Overdue"
+          value={overdue}
+          sub={overdue > 0 ? "Past deadline" : "All on schedule"}
+          subColor={overdue > 0 ? "#f87171" : "#4ade80"}
+          icon="🕐"
+          accent={overdue > 0 ? "#ef4444" : "#22c55e"}
+        />
       </div>
 
-      {/* ROW 2 */}
-      <div className="grid grid-cols-3 gap-4 mb-6">
-        <StatCard label="Avg Progress" value={`${avgProgress}%`} sub="Across all projects" subCls="text-blue-400" accent="text-blue-400" />
-        {totalBudget > 0 && (
-          <StatCard
-            label="Total Budget"
-            value={`$${totalBudget.toLocaleString()}`}
-            sub={`$${totalBudgetUsed.toLocaleString()} used (${totalBudget > 0 ? ((totalBudgetUsed / totalBudget) * 100).toFixed(0) : 0}%)`}
-            subCls={totalBudgetUsed / totalBudget > 0.9 ? "text-red-400" : "text-gray-400"}
-          />
-        )}
-        {totalWorkforceReq > 0 && (
-          <StatCard
-            label="Total Workforce"
-            value={`${totalWorkforceCur}/${totalWorkforceReq}`}
-            sub={totalWorkforceCur < totalWorkforceReq ? `${totalWorkforceReq - totalWorkforceCur} positions open` : "Fully staffed"}
-            subCls={totalWorkforceCur < totalWorkforceReq ? "text-orange-400" : "text-green-400"}
-          />
-        )}
-      </div>
+      {/* SECONDARY CARDS */}
+      {(totalBudget > 0 || totalWorkforceReq > 0) && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", marginBottom: "20px" }}>
+          {totalBudget > 0 && (
+            <KpiCard
+              label="Total Budget"
+              value={`$${formatK(totalBudget)}`}
+              sub={`$${formatK(totalBudgetUsed)} used · ${totalBudget > 0 ? ((totalBudgetUsed / totalBudget) * 100).toFixed(0) : 0}%`}
+              subColor={totalBudget > 0 && (totalBudgetUsed / totalBudget) > 0.9 ? "#f87171" : "#94a3b8"}
+              icon="💰"
+              accent="#f59e0b"
+              progress={totalBudget > 0 ? (totalBudgetUsed / totalBudget) * 100 : 0}
+              progressColor={totalBudget > 0 && (totalBudgetUsed / totalBudget) > 0.9 ? "#ef4444" : "#f59e0b"}
+            />
+          )}
+          {totalWorkforceReq > 0 && (
+            <KpiCard
+              label="Workforce"
+              value={`${totalWorkforceCur}/${totalWorkforceReq}`}
+              sub={totalWorkforceCur < totalWorkforceReq ? `${totalWorkforceReq - totalWorkforceCur} positions open` : "Fully staffed"}
+              subColor={totalWorkforceCur < totalWorkforceReq ? "#fb923c" : "#4ade80"}
+              icon="👥"
+              accent="#06b6d4"
+              progress={totalWorkforceReq > 0 ? (totalWorkforceCur / totalWorkforceReq) * 100 : 0}
+              progressColor={totalWorkforceCur >= totalWorkforceReq ? "#22c55e" : "#f97316"}
+            />
+          )}
+          <div style={{
+            background: "#0d1117",
+            border: "1px solid #1e2537",
+            borderRadius: "10px",
+            padding: "18px 20px",
+            display: "flex",
+            flexDirection: "column",
+            gap: "10px",
+          }}>
+            <p style={{ fontSize: "11px", fontWeight: "600", color: "#64748b", letterSpacing: "0.06em" }}>QUICK ACTIONS</p>
+            {[
+              { label: "→ Risk Analysis", path: "/risk", color: "#fb923c" },
+              { label: "→ AI Recommendations", path: "/recommendations", color: "#818cf8" },
+              { label: "→ View Reports", path: "/reports", color: "#4ade80" },
+            ].map(a => (
+              <button
+                key={a.path}
+                onClick={() => navigate(a.path)}
+                style={{
+                  background: "transparent", border: "none", padding: 0,
+                  color: a.color, fontSize: "13px", cursor: "pointer",
+                  textAlign: "left", fontWeight: "500",
+                }}
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
-      {/* BOTTOM ROW */}
-      <div className="grid grid-cols-3 gap-6">
+      {/* MAIN GRID */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 280px", gap: "16px" }}>
         {/* RECENT PROJECTS */}
-        <div className="col-span-2 bg-slate-800 p-6 rounded-2xl">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="font-semibold">Recent Projects</h3>
-            <button onClick={() => navigate("/projects")} className="text-blue-400 text-sm hover:underline">View all</button>
+        <div style={{ background: "#0d1117", border: "1px solid #1e2537", borderRadius: "12px", padding: "20px 22px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+            <h3 style={{ fontSize: "14px", fontWeight: "600", color: "#e2e8f0" }}>Recent Projects</h3>
+            <button
+              onClick={() => navigate("/projects")}
+              style={{ background: "transparent", border: "none", color: "#5b6cf9", fontSize: "12px", cursor: "pointer" }}
+            >
+              View all →
+            </button>
           </div>
 
           {recentProjects.length === 0 ? (
-            <div className="text-center py-8">
-              <p className="text-gray-400 mb-3">No projects yet</p>
-              <button onClick={() => navigate("/create")} className="bg-blue-600 px-4 py-2 rounded text-sm">
+            <div style={{ textAlign: "center", padding: "40px 20px" }}>
+              <div style={{ fontSize: "28px", marginBottom: "10px" }}>📋</div>
+              <p style={{ color: "#64748b", fontSize: "14px", marginBottom: "14px" }}>No projects yet</p>
+              <button onClick={() => navigate("/create")} style={{ padding: "8px 16px", background: "#5b6cf9", border: "none", borderRadius: "7px", color: "white", cursor: "pointer", fontSize: "13px" }}>
                 Create first project
               </button>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
               {recentProjects.map(p => {
                 const h = getHealth(p);
+                const overdue = p.end_date && new Date(p.end_date) < new Date();
                 return (
                   <div
                     key={p.id}
-                    className="flex items-center gap-4 p-3 bg-slate-700/50 rounded-lg hover:bg-slate-700 cursor-pointer transition"
                     onClick={() => navigate(`/projects/${p.id}`)}
+                    style={{
+                      display: "flex", alignItems: "center", gap: "12px",
+                      padding: "10px 12px", borderRadius: "8px",
+                      cursor: "pointer", transition: "background 0.12s",
+                    }}
+                    onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.03)"}
+                    onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                   >
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium text-sm truncate">{p.name}</span>
-                        {p.end_date && new Date(p.end_date) < new Date() && (
-                          <span className="text-xs bg-red-600 px-1.5 py-0.5 rounded">Overdue</span>
+                    <div style={{
+                      width: "6px", height: "6px", borderRadius: "50%",
+                      background: p.progress < 30 ? "#ef4444" : p.progress < 60 ? "#f97316" : p.progress < 85 ? "#22c55e" : "#5b6cf9",
+                      flexShrink: 0,
+                    }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                        <span style={{ fontSize: "13px", fontWeight: "500", color: "#e2e8f0", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          {p.name}
+                        </span>
+                        {overdue && (
+                          <span style={{ fontSize: "10px", padding: "1px 6px", borderRadius: "3px", background: "rgba(239,68,68,0.15)", color: "#f87171", flexShrink: 0 }}>
+                            Overdue
+                          </span>
                         )}
                       </div>
-                      <div className="flex gap-3 text-xs text-gray-400 mt-0.5">
-                        <span className="capitalize">{p.category || "project"}</span>
-                        {p.end_date && <span>Due {p.end_date}</span>}
+                      <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
+                        <span style={{ textTransform: "capitalize" }}>{p.category || "project"}</span>
+                        {p.end_date && <span> · Due {p.end_date}</span>}
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-20">
-                        <div className="w-full bg-slate-600 h-1.5 rounded">
-                          <div
-                            className={`h-1.5 rounded ${p.progress < 30 ? "bg-red-500" : p.progress < 60 ? "bg-orange-400" : "bg-green-400"}`}
-                            style={{ width: p.progress + "%" }}
-                          />
-                        </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: "10px", flexShrink: 0 }}>
+                      <div style={{ width: "60px", height: "3px", background: "#1e2537", borderRadius: "2px" }}>
+                        <div style={{
+                          height: "3px", borderRadius: "2px",
+                          width: p.progress + "%",
+                          background: p.progress < 30 ? "#ef4444" : p.progress < 60 ? "#f97316" : "#22c55e",
+                        }} />
                       </div>
-                      <span className={`text-sm font-medium ${h.cls} w-8 text-right`}>{p.progress}%</span>
+                      <span style={{ fontSize: "12px", fontWeight: "600", color: h.color, width: "32px", textAlign: "right" }}>
+                        {p.progress}%
+                      </span>
                     </div>
                   </div>
                 );
@@ -139,58 +234,102 @@ export default function Home({ projects, user }) {
           )}
         </div>
 
-        {/* HEALTH BREAKDOWN */}
-        <div className="bg-slate-800 p-6 rounded-2xl">
-          <h3 className="font-semibold mb-4">Portfolio Health</h3>
+        {/* PORTFOLIO HEALTH */}
+        <div style={{ background: "#0d1117", border: "1px solid #1e2537", borderRadius: "12px", padding: "20px 22px" }}>
+          <h3 style={{ fontSize: "14px", fontWeight: "600", color: "#e2e8f0", marginBottom: "16px" }}>Portfolio Health</h3>
+
           {total === 0 ? (
-            <p className="text-gray-400 text-sm">No data yet</p>
+            <p style={{ color: "#64748b", fontSize: "13px" }}>No data yet</p>
           ) : (
-            <div className="space-y-4">
-              <HealthBar label="Critical" count={critical} total={total} cls="bg-red-500" />
-              <HealthBar label="At Risk" count={atRisk} total={total} cls="bg-orange-400" />
-              <HealthBar label="On Track" count={onTrack - projects.filter(p => p.progress >= 85).length} total={total} cls="bg-green-400" />
-              <HealthBar label="Ahead" count={projects.filter(p => p.progress >= 85).length} total={total} cls="bg-blue-400" />
+            <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+              {[
+                { label: "Critical", count: critical, color: "#ef4444", bg: "#ef4444" },
+                { label: "At Risk", count: atRisk, color: "#f97316", bg: "#f97316" },
+                { label: "On Track", count: onTrack, color: "#22c55e", bg: "#22c55e" },
+                { label: "Ahead", count: ahead, color: "#5b6cf9", bg: "#5b6cf9" },
+              ].map(item => (
+                <div key={item.label}>
+                  <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "5px" }}>
+                    <span style={{ fontSize: "12px", color: "#94a3b8" }}>{item.label}</span>
+                    <span style={{ fontSize: "12px", color: "#64748b" }}>
+                      {item.count} ({total > 0 ? ((item.count / total) * 100).toFixed(0) : 0}%)
+                    </span>
+                  </div>
+                  <div style={{ width: "100%", height: "5px", background: "#1e2537", borderRadius: "3px" }}>
+                    <div style={{
+                      height: "5px",
+                      borderRadius: "3px",
+                      background: item.bg,
+                      width: total > 0 ? `${(item.count / total) * 100}%` : "0%",
+                      transition: "width 0.3s",
+                    }} />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
-          <div className="mt-6 pt-4 border-t border-slate-700">
-            <p className="text-xs text-gray-400 mb-1">Quick Actions</p>
-            <div className="space-y-2">
-              <button onClick={() => navigate("/risk")} className="w-full text-left text-sm text-orange-400 hover:text-orange-300">
-                → View Risk Analysis
-              </button>
-              <button onClick={() => navigate("/recommendations")} className="w-full text-left text-sm text-blue-400 hover:text-blue-300">
-                → AI Recommendations
-              </button>
+          {total > 0 && (
+            <div style={{
+              marginTop: "20px",
+              paddingTop: "16px",
+              borderTop: "1px solid #1e2537",
+            }}>
+              <div style={{ textAlign: "center" }}>
+                <div style={{ fontSize: "28px", fontWeight: "800", color: "#e2e8f0" }}>{avgProgress}%</div>
+                <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>Average Completion</div>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-function StatCard({ label, value, sub, subCls, accent }) {
+function KpiCard({ label, value, sub, subColor, icon, accent, highlight, progress, progressColor }) {
   return (
-    <div className="bg-slate-800 p-5 rounded-2xl">
-      <p className="text-gray-400 text-sm">{label}</p>
-      <h2 className={`text-3xl font-bold mt-1 ${accent || ""}`}>{value}</h2>
-      {sub && <p className={`text-xs mt-2 ${subCls || "text-gray-400"}`}>{sub}</p>}
+    <div style={{
+      background: "#0d1117",
+      border: `1px solid ${highlight ? "rgba(239,68,68,0.3)" : "#1e2537"}`,
+      borderRadius: "10px",
+      padding: "18px 20px",
+      position: "relative",
+      overflow: "hidden",
+    }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "10px" }}>
+        <p style={{ fontSize: "11px", fontWeight: "600", color: "#64748b", letterSpacing: "0.06em" }}>{label.toUpperCase()}</p>
+        <span style={{ fontSize: "18px", opacity: 0.7 }}>{icon}</span>
+      </div>
+      <div style={{ fontSize: "26px", fontWeight: "800", color: "#e2e8f0", marginBottom: "4px" }}>{value}</div>
+      {progress !== undefined && (
+        <div style={{ width: "100%", height: "3px", background: "#1e2537", borderRadius: "2px", marginBottom: "6px" }}>
+          <div style={{
+            height: "3px", borderRadius: "2px",
+            width: `${Math.min(100, progress)}%`,
+            background: progressColor || accent,
+          }} />
+        </div>
+      )}
+      {sub && <p style={{ fontSize: "11px", color: subColor || "#64748b" }}>{sub}</p>}
+      {/* Subtle accent glow */}
+      <div style={{
+        position: "absolute", bottom: 0, left: 0, right: 0, height: "2px",
+        background: `linear-gradient(90deg, ${accent}60, transparent)`,
+      }} />
     </div>
   );
 }
 
-function HealthBar({ label, count, total, cls }) {
-  const pct = total > 0 ? (count / total) * 100 : 0;
-  return (
-    <div>
-      <div className="flex justify-between text-sm mb-1">
-        <span className="text-gray-300">{label}</span>
-        <span className="text-gray-400">{count} ({pct.toFixed(0)}%)</span>
-      </div>
-      <div className="w-full bg-slate-700 h-2 rounded">
-        <div className={`${cls} h-2 rounded transition-all`} style={{ width: pct + "%" }} />
-      </div>
-    </div>
-  );
+function formatK(n) {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1) + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(0) + "K";
+  return n.toLocaleString();
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "morning";
+  if (h < 17) return "afternoon";
+  return "evening";
 }

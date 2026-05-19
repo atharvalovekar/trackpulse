@@ -19,6 +19,26 @@ const ORG_TYPES = [
   { value: "ngo", label: "NGO / Non-profit" },
 ];
 
+const CARD = {
+  background: "#0d1117",
+  border: "1px solid #1e2537",
+  borderRadius: "10px",
+  padding: "24px",
+  marginBottom: "16px",
+};
+
+const INP = {
+  width: "100%",
+  background: "#07090f",
+  border: "1px solid #1e2537",
+  borderRadius: "8px",
+  padding: "10px 14px",
+  color: "#e2e8f0",
+  fontSize: "14px",
+  outline: "none",
+  boxSizing: "border-box",
+};
+
 export default function Settings({ user, setUser }) {
   const [form, setForm] = useState({
     name: user?.name || "",
@@ -34,128 +54,139 @@ export default function Settings({ user, setUser }) {
 
   const save = async () => {
     if (!form.name) { setError("Name is required."); return; }
-    setSaving(true);
-    setError("");
+    setSaving(true); setError("");
     const res = await fetch(`${API}/users/${user.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(form),
     }).then(r => r.json());
-    if (res.ok) {
-      setUser(res.user);
-      setSaved(true);
-    } else {
-      setError("Failed to save changes.");
-    }
+    if (res.ok) { setUser(res.user); setSaved(true); }
+    else setError("Failed to save changes.");
     setSaving(false);
   };
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold mb-6">Settings</h1>
+    <div style={{ maxWidth: "600px" }}>
+      <div style={{ marginBottom: "24px" }}>
+        <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#e2e8f0", marginBottom: "4px" }}>Settings</h1>
+        <p style={{ fontSize: "13px", color: "#64748b" }}>Manage your profile and workspace preferences</p>
+      </div>
 
-      <div className="max-w-2xl space-y-6">
-        {/* PROFILE */}
-        <div className="bg-slate-800 p-6 rounded-xl">
-          <h2 className="text-lg font-semibold mb-4">Profile</h2>
+      {/* Profile */}
+      <div style={CARD}>
+        <SectionTitle>Profile</SectionTitle>
 
-          {error && <p className="text-red-400 text-sm mb-4 bg-red-900/30 p-3 rounded">{error}</p>}
-          {saved && <p className="text-green-400 text-sm mb-4 bg-green-900/30 p-3 rounded">Changes saved successfully.</p>}
-
-          <div className="space-y-4">
-            <div>
-              <label className="text-gray-400 text-sm mb-1 block">Full Name</label>
-              <input
-                className="w-full bg-slate-700 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                value={form.name}
-                onChange={e => set("name", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label className="text-gray-400 text-sm mb-1 block">Email (read-only)</label>
-              <input
-                className="w-full bg-slate-900 p-2 rounded text-gray-400 cursor-not-allowed"
-                value={user?.email || ""}
-                readOnly
-              />
-            </div>
-
-            <div>
-              <label className="text-gray-400 text-sm mb-1 block">Role</label>
-              <select
-                className="w-full bg-slate-700 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                value={form.role}
-                onChange={e => set("role", e.target.value)}
-              >
-                {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-gray-400 text-sm mb-1 block">Organization Name</label>
-              <input
-                className="w-full bg-slate-700 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                value={form.org_name}
-                onChange={e => set("org_name", e.target.value)}
-                placeholder="Your organization"
-              />
-            </div>
-
-            <div>
-              <label className="text-gray-400 text-sm mb-1 block">Organization Type</label>
-              <select
-                className="w-full bg-slate-700 p-2 rounded outline-none focus:ring-2 focus:ring-blue-500 text-white"
-                value={form.org_type}
-                onChange={e => set("org_type", e.target.value)}
-              >
-                {ORG_TYPES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
+        {error && (
+          <div style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "8px", padding: "10px 14px", marginBottom: "16px", color: "#fca5a5", fontSize: "13px" }}>
+            {error}
           </div>
-
-          <div className="flex justify-end mt-6">
-            <button
-              onClick={save}
-              disabled={saving}
-              className="bg-blue-600 hover:bg-blue-700 px-5 py-2 rounded text-sm disabled:opacity-50 transition"
-            >
-              {saving ? "Saving..." : "Save Changes"}
-            </button>
+        )}
+        {saved && (
+          <div style={{ background: "rgba(34,197,94,0.08)", border: "1px solid rgba(34,197,94,0.25)", borderRadius: "8px", padding: "10px 14px", marginBottom: "16px", color: "#86efac", fontSize: "13px" }}>
+            Changes saved successfully.
           </div>
+        )}
+
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+          <Field label="Full Name">
+            <input style={INP} value={form.name} onChange={e => set("name", e.target.value)}
+              onFocus={e => e.target.style.borderColor = "#5b6cf9"}
+              onBlur={e => e.target.style.borderColor = "#1e2537"} />
+          </Field>
+          <Field label="Email (read-only)">
+            <input style={{ ...INP, color: "#64748b", cursor: "not-allowed" }} value={user?.email || ""} readOnly />
+          </Field>
+          <Field label="Role">
+            <select style={INP} value={form.role} onChange={e => set("role", e.target.value)}>
+              {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Organization Type">
+            <select style={INP} value={form.org_type} onChange={e => set("org_type", e.target.value)}>
+              {ORG_TYPES.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </Field>
+        </div>
+        <div style={{ marginBottom: "20px" }}>
+          <Field label="Organization Name">
+            <input style={INP} value={form.org_name} onChange={e => set("org_name", e.target.value)}
+              placeholder="Your organization"
+              onFocus={e => e.target.style.borderColor = "#5b6cf9"}
+              onBlur={e => e.target.style.borderColor = "#1e2537"} />
+          </Field>
         </div>
 
-        {/* ACCOUNT INFO */}
-        <div className="bg-slate-800 p-6 rounded-xl">
-          <h2 className="text-lg font-semibold mb-4">Account</h2>
-          <div className="text-sm text-gray-400 space-y-2">
-            <div className="flex justify-between">
-              <span>Account ID</span>
-              <span className="text-gray-300">#{user?.id}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Email</span>
-              <span className="text-gray-300">{user?.email}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Role</span>
-              <span className="text-gray-300 capitalize">{ROLES.find(r => r.value === user?.role)?.label || user?.role}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* AI SETTINGS */}
-        <div className="bg-slate-800 p-6 rounded-xl">
-          <h2 className="text-lg font-semibold mb-2">AI Configuration</h2>
-          <p className="text-gray-400 text-sm mb-3">
-            For Claude AI-powered analysis, set the <code className="bg-slate-700 px-1 rounded text-blue-300">ANTHROPIC_API_KEY</code> environment variable in your backend before starting the server.
-          </p>
-          <div className="bg-slate-900 p-3 rounded text-sm font-mono text-green-400">
-            ANTHROPIC_API_KEY=sk-ant-... node server.js
-          </div>
-          <p className="text-gray-500 text-xs mt-2">Without an API key, the system falls back to intelligent rule-based analysis.</p>
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <button
+            onClick={save}
+            disabled={saving}
+            style={{
+              padding: "10px 24px",
+              background: saving ? "#3a4499" : "linear-gradient(135deg, #5b6cf9, #4f5fe8)",
+              border: "none", borderRadius: "8px", color: "white",
+              fontSize: "13px", fontWeight: "600", cursor: saving ? "not-allowed" : "pointer",
+            }}
+          >
+            {saving ? "Saving…" : "Save Changes"}
+          </button>
         </div>
       </div>
+
+      {/* Account info */}
+      <div style={CARD}>
+        <SectionTitle>Account</SectionTitle>
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {[
+            ["Account ID", `#${user?.id}`],
+            ["Email", user?.email],
+            ["Role", ROLES.find(r => r.value === user?.role)?.label || user?.role],
+          ].map(([label, value]) => (
+            <div key={label} style={{ display: "flex", justifyContent: "space-between", fontSize: "13px" }}>
+              <span style={{ color: "#64748b" }}>{label}</span>
+              <span style={{ color: "#e2e8f0" }}>{value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* AI config */}
+      <div style={CARD}>
+        <SectionTitle>AI Configuration</SectionTitle>
+        <p style={{ fontSize: "13px", color: "#64748b", lineHeight: "1.6", marginBottom: "12px" }}>
+          For Claude AI-powered analysis, set the{" "}
+          <code style={{ background: "#1e2537", padding: "2px 6px", borderRadius: "4px", color: "#818cf8", fontSize: "12px" }}>
+            ANTHROPIC_API_KEY
+          </code>{" "}
+          environment variable in your backend.
+        </p>
+        <div style={{
+          background: "#07090f",
+          border: "1px solid #1e2537",
+          borderRadius: "8px",
+          padding: "12px 16px",
+          fontFamily: "monospace",
+          fontSize: "12px",
+          color: "#4ade80",
+        }}>
+          ANTHROPIC_API_KEY=sk-ant-... node server.js
+        </div>
+        <p style={{ fontSize: "12px", color: "#475569", marginTop: "8px" }}>
+          Without an API key, the system uses intelligent rule-based analysis.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function SectionTitle({ children }) {
+  return <p style={{ fontSize: "11px", fontWeight: "700", color: "#64748b", letterSpacing: "0.08em", marginBottom: "16px" }}>{children.toUpperCase()}</p>;
+}
+
+function Field({ label, children }) {
+  return (
+    <div>
+      <label style={{ display: "block", fontSize: "12px", fontWeight: "500", color: "#94a3b8", marginBottom: "6px" }}>{label}</label>
+      {children}
     </div>
   );
 }

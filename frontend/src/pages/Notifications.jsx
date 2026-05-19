@@ -30,18 +30,11 @@ export default function Notifications({ user, onRead }) {
     onRead?.();
   };
 
-  const getStyle = (type) => {
-    if (type === "critical") return "border-red-500 bg-red-900/10";
-    if (type === "warning") return "border-orange-400 bg-orange-900/10";
-    if (type === "success") return "border-green-400 bg-green-900/10";
-    return "border-slate-600";
-  };
-
-  const getIcon = (type) => {
-    if (type === "critical") return { icon: "!", cls: "bg-red-600 text-white" };
-    if (type === "warning") return { icon: "⚠", cls: "bg-orange-500 text-white" };
-    if (type === "success") return { icon: "✓", cls: "bg-green-600 text-white" };
-    return { icon: "i", cls: "bg-blue-600 text-white" };
+  const TYPE_CONFIG = {
+    critical: { icon: "!", leftColor: "#ef4444", iconBg: "#ef4444" },
+    warning:  { icon: "⚠", leftColor: "#f97316", iconBg: "#f97316" },
+    success:  { icon: "✓", leftColor: "#22c55e", iconBg: "#22c55e" },
+    info:     { icon: "i", leftColor: "#5b6cf9",  iconBg: "#5b6cf9" },
   };
 
   const timeAgo = (ts) => {
@@ -57,65 +50,103 @@ export default function Notifications({ user, onRead }) {
 
   const unread = notifications.filter(n => !n.is_read).length;
 
-  if (loading) return <div className="text-gray-400">Loading notifications...</div>;
+  if (loading) {
+    return <p style={{ color: "#64748b", fontSize: "14px" }}>Loading notifications…</p>;
+  }
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "24px" }}>
         <div>
-          <h1 className="text-3xl font-bold">Notifications</h1>
-          <p className="text-gray-400">
+          <h1 style={{ fontSize: "22px", fontWeight: "700", color: "#e2e8f0", marginBottom: "4px" }}>Notifications</h1>
+          <p style={{ fontSize: "13px", color: "#64748b" }}>
             {unread > 0 ? `${unread} unread` : "All caught up"} · {notifications.length} total
           </p>
         </div>
         {unread > 0 && (
-          <button onClick={markAllRead} className="border border-slate-600 px-4 py-2 rounded text-sm hover:bg-slate-700 transition">
+          <button
+            onClick={markAllRead}
+            style={{
+              padding: "8px 16px",
+              background: "transparent",
+              border: "1px solid #1e2537",
+              borderRadius: "8px",
+              color: "#94a3b8",
+              fontSize: "13px",
+              cursor: "pointer",
+            }}
+          >
             Mark all as read
           </button>
         )}
       </div>
 
       {notifications.length === 0 ? (
-        <div className="bg-slate-800 rounded-xl p-12 text-center">
-          <p className="text-gray-400 text-lg mb-2">No notifications</p>
-          <p className="text-gray-500 text-sm">Notifications appear here when project events occur (delays logged, risk changes, etc.)</p>
+        <div style={{
+          background: "#0d1117", border: "1px solid #1e2537", borderRadius: "12px",
+          padding: "60px 32px", textAlign: "center",
+        }}>
+          <div style={{ fontSize: "28px", marginBottom: "10px" }}>🔔</div>
+          <p style={{ color: "#64748b", fontSize: "14px" }}>No notifications yet</p>
+          <p style={{ color: "#475569", fontSize: "12px", marginTop: "6px" }}>
+            Alerts appear here when project events occur (delays, risk changes, etc.)
+          </p>
         </div>
       ) : (
-        <div className="space-y-3">
+        <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
           {notifications.map(n => {
-            const style = getStyle(n.type);
-            const icon = getIcon(n.type);
+            const cfg = TYPE_CONFIG[n.type] || TYPE_CONFIG.info;
             return (
               <div
                 key={n.id}
-                className={`bg-slate-800 p-4 rounded-xl border-l-4 ${style} ${!n.is_read ? "ring-1 ring-slate-600" : "opacity-70"}`}
+                style={{
+                  background: "#0d1117",
+                  border: "1px solid #1e2537",
+                  borderLeft: `3px solid ${cfg.leftColor}`,
+                  borderRadius: "8px",
+                  padding: "14px 16px",
+                  opacity: n.is_read ? 0.65 : 1,
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "12px",
+                }}
               >
-                <div className="flex items-start gap-3">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5 ${icon.cls}`}>
-                    {icon.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <p className={`font-medium text-sm ${!n.is_read ? "text-white" : "text-gray-300"}`}>{n.title}</p>
-                        <p className="text-gray-400 text-sm mt-0.5">{n.message}</p>
-                        {n.project_id && (
-                          <button
-                            onClick={() => navigate(`/projects/${n.project_id}`)}
-                            className="text-blue-400 text-xs mt-1 hover:underline"
-                          >
-                            View project →
-                          </button>
-                        )}
-                      </div>
-                      <div className="flex flex-col items-end gap-1 ml-4 flex-shrink-0">
-                        <span className="text-gray-500 text-xs">{timeAgo(n.created_at)}</span>
-                        {!n.is_read && (
-                          <button onClick={() => markRead(n.id)} className="text-blue-400 text-xs hover:underline">
-                            Mark read
-                          </button>
-                        )}
-                      </div>
+                <div style={{
+                  width: "26px", height: "26px",
+                  borderRadius: "50%",
+                  background: cfg.iconBg,
+                  display: "flex", alignItems: "center", justifyContent: "center",
+                  fontSize: "11px", fontWeight: "700", color: "white",
+                  flexShrink: 0, marginTop: "1px",
+                }}>
+                  {cfg.icon}
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                    <div>
+                      <p style={{ fontSize: "13px", fontWeight: n.is_read ? "400" : "600", color: "#e2e8f0", marginBottom: "3px" }}>
+                        {n.title}
+                      </p>
+                      <p style={{ fontSize: "12px", color: "#94a3b8", lineHeight: "1.5" }}>{n.message}</p>
+                      {n.project_id && (
+                        <button
+                          onClick={() => navigate(`/projects/${n.project_id}`)}
+                          style={{ background: "transparent", border: "none", color: "#5b6cf9", fontSize: "12px", cursor: "pointer", padding: 0, marginTop: "4px" }}
+                        >
+                          View project →
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px", marginLeft: "16px", flexShrink: 0 }}>
+                      <span style={{ fontSize: "11px", color: "#475569" }}>{timeAgo(n.created_at)}</span>
+                      {!n.is_read && (
+                        <button
+                          onClick={() => markRead(n.id)}
+                          style={{ background: "transparent", border: "none", color: "#5b6cf9", fontSize: "11px", cursor: "pointer", padding: 0 }}
+                        >
+                          Mark read
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
