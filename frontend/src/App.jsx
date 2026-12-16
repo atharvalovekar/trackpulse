@@ -179,7 +179,7 @@ export default function App() {
               </svg>
             </div>
             <div>
-              <div style={{ fontSize: "13px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>PRISM</div>
+              <div style={{ fontSize: "13px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>TrackPulse</div>
               <div style={{ fontSize: "9px", color: textMuted, marginTop: "1px" }}>Project Intelligence</div>
             </div>
           </div>
@@ -324,7 +324,7 @@ function AppTopBar({ isDark, surface, border, text, textMuted, accent, user, ini
   const location = useLocation();
   const label = NAV_ITEMS.find(n =>
     location.pathname === n.path || (n.path !== "/" && location.pathname.startsWith(n.path))
-  )?.label || "PRISM";
+  )?.label || "TrackPulse";
 
   return (
     <div style={{

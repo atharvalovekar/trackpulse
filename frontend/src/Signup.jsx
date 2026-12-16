@@ -78,13 +78,13 @@ export default function Signup({ goLogin, setUser, isDark, toggleTheme }) {
             <div style={{ width: "32px", height: "32px", background: "linear-gradient(135deg,#5b6cf9,#8b5cf6)", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/></svg>
             </div>
-            <span style={{ fontSize: "15px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>PRISM</span>
+            <span style={{ fontSize: "15px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>TrackPulse</span>
           </div>
           <h2 style={{ fontSize: "24px", fontWeight: "700", color: text, lineHeight: "1.3", marginBottom: "12px" }}>
             Your team's command center for every project
           </h2>
           <p style={{ color: textMuted, fontSize: "13px", lineHeight: "1.7", marginBottom: "24px" }}>
-            Join teams who use PRISM to deliver projects on time, every time.
+            Join teams who use TrackPulse to deliver projects on time, every time.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
             {["Free to get started", "Real-time risk analysis", "AI-powered recommendations"].map(item => (

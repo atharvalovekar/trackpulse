@@ -97,7 +97,7 @@ export default function Login({ setUser, goSignup, goLanding, isDark, toggleThem
               </svg>
             </div>
             <div>
-              <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>PRISM</div>
+              <div style={{ fontSize: "16px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>TrackPulse</div>
               <div style={{ fontSize: "10px", color: textMuted, letterSpacing: "0.04em" }}>PROJECT INTELLIGENCE</div>
             </div>
           </div>
@@ -135,7 +135,7 @@ export default function Login({ setUser, goSignup, goLanding, isDark, toggleThem
       <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", padding: "48px", background: bg }}>
         <div style={{ width: "100%", maxWidth: "360px" }}>
           <h2 style={{ fontSize: "24px", fontWeight: "700", color: text, marginBottom: "6px" }}>Welcome back</h2>
-          <p style={{ fontSize: "13px", color: textMuted, marginBottom: "28px" }}>Sign in to your PRISM workspace</p>
+          <p style={{ fontSize: "13px", color: textMuted, marginBottom: "28px" }}>Sign in to your TrackPulse workspace</p>
 
           {error && (
             <div style={{ background: "rgba(239,68,68,0.08)", border: "1px solid rgba(239,68,68,0.3)", borderRadius: "8px", padding: "11px 14px", marginBottom: "18px", color: "#fca5a5", fontSize: "13px" }}>

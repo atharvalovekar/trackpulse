@@ -107,7 +107,7 @@ export default function Landing({ onLogin, onSignup, isDark, toggleTheme }) {
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
-          <span style={{ fontSize: "15px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>PRISM</span>
+          <span style={{ fontSize: "15px", fontWeight: "800", letterSpacing: "0.1em", color: text }}>TrackPulse</span>
         </div>
 
         {/* Nav links */}
@@ -190,7 +190,7 @@ export default function Landing({ onLogin, onSignup, isDark, toggleTheme }) {
               fontSize: "16px", color: textSm, lineHeight: "1.7",
               marginBottom: "36px", maxWidth: "440px",
             }}>
-              PRISM combines real-time risk analysis, AI-powered delay forensics, and full workforce tracking so your projects always land on time.
+              TrackPulse combines real-time risk analysis, AI-powered delay forensics, and full workforce tracking so your projects always land on time.
             </p>
 
             <div className="fade-in-up delay-3" style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
@@ -357,7 +357,7 @@ export default function Landing({ onLogin, onSignup, isDark, toggleTheme }) {
             Take full control of your portfolio
           </h2>
           <p style={{ fontSize: "15px", color: textSm, marginBottom: "32px", lineHeight: "1.7" }}>
-            Join project managers who use PRISM to see problems coming, act fast, and deliver on time.
+            Join project managers who use TrackPulse to see problems coming, act fast, and deliver on time.
           </p>
           <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <button onClick={onSignup} style={{
@@ -389,7 +389,7 @@ export default function Landing({ onLogin, onSignup, isDark, toggleTheme }) {
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
           </div>
-          <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.08em", color: text }}>PRISM</span>
+          <span style={{ fontSize: "12px", fontWeight: "700", letterSpacing: "0.08em", color: text }}>TrackPulse</span>
         </div>
         <span style={{ fontSize: "12px", color: textMuted }}>Project Risk Intelligence & Smart Management</span>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
@@ -425,7 +425,7 @@ function DashboardMockup({ C, isDark, barsVisible, mockTab, setMockTab }) {
           {["#ef4444","#f59e0b","#22c55e"].map(c => <div key={c} style={{ width: "9px", height: "9px", borderRadius: "50%", background: c }} />)}
         </div>
         <div style={{ flex: 1, textAlign: "center" }}>
-          <span style={{ fontSize: "11px", color: textMuted, fontWeight: "500" }}>PRISM — Portfolio Dashboard</span>
+          <span style={{ fontSize: "11px", color: textMuted, fontWeight: "500" }}>TrackPulse — Portfolio Dashboard</span>
         </div>
       </div>
 
